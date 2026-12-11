@@ -44,3 +44,20 @@ Node 테스트의 transport는 모의 응답이며 실제 원격 성공 증거�
 
 참고: https://react.dev/learn · https://supabase.com/docs/guides/api · https://supabase.com/docs/guides/database/postgres/row-level-security
 학습 질문: props와 state의 차이는? useEffect의 의존성이 바뀌면 무엇이 일어나는가? 로딩과 데이터 없음은 왜 나누는가? 공개 API 키만으로 내 자료가 보호되지 않는 이유는?
+
+## React에서 화면이 바뀌는 원리
+
+Props는 부모가 자식에게 넘기는 읽기 전용 입력입니다. Edit가 ItemForm에 넘기는 initial·onSave와 Items가 ItemList에 넘기는 목록이 예입니다. State는 시간이 지나면서 바뀌어 화면을 다시 그리는 값입니다. 한 컴포넌트만 쓰는 입력값·오류·저장 중 상태는 ItemForm에, 목록 필터와 표시 목록은 Items에 두고, 여러 경로가 함께 쓰는 로그인 정보만 AuthProvider로 올립니다. 같은 값을 props와 state에 각각 저장하는 대신, 편집 시작 시 전달받은 원본에서 폼의 편집값을 시작합니다.
+
+useEffect는 React가 렌더 결과를 화면에 반영한 뒤 부수 효과를 실행하기 위한 훅입니다. useResource는 최초 호출과 의존 값이 바뀔 때 데이터를 다시 요청합니다. Detail에서 작업 ID가 바뀌면 기존 요청을 정리하고 새 ID를 불러옵니다. 컴포넌트가 사라질 때도 정리 함수가 호출됩니다. 화면에 보여줄 검색 결과 같은 파생 값은 입력에서 계산하고 효과로 복제하지 않습니다.
+
+| 위치 | 책임 또는 확인 방법 |
+| --- | --- |
+| src/main.jsx, src/pages | 경로별 화면 선택. 홈 → 작업 목록 → 생성·상세·수정 → 소개 및 잘못된 경로 |
+| src/hooks/Auth.jsx | Supabase 세션 구독과 해제, 로그인 상태 공유 |
+| src/hooks/useResource.js | 요청의 로딩·성공·오류 상태, 이전 요청 정리 |
+| src/components/ItemForm.jsx | 입력·검증·미리보기·저장 이벤트. 저장 시 첫 오류 입력으로 이동 |
+| src/components/ItemList.jsx와 UI.jsx | 목록과 상태 표시를 분리. 실제 공통 컴포넌트는 UI.jsx의 이름과 props를 사용 |
+| src/lib/api.js, supabase/schema.sql | 데이터 요청과 각 사용자 소유 행에 적용되는 접근 정책 |
+
+등록 시 입력 → ItemForm 검증 → 저장 요청 → 상세 화면에서 결과 조회 순으로 진행합니다. 삭제는 상세 화면의 확인 단계 → Supabase 삭제 → 목록 이동 후 재조회 순으로 확인합니다. 로딩에는 진행 안내, 빈 상태에는 비었다는 안내, 실패 시에는 원인과 가능한 재시도, 성공 시에는 새 목록·상세 화면으로 상태를 확인합니다. 화면별 실제 확인 기록과 데이터베이스 연결 기록은 [브라우저 확인](evidence/browser-checks.md)과 [Supabase 확인](evidence/supabase-storage.md)에 있습니다. 기밀 계정 대신 본인의 테스트 계정을 사용합니다. 로컬에서 Supabase 연결이 비어 있거나 배포 후 설정이 인식되지 않으면 Vite 환경변수와 재빌드 여부를 먼저 확인합니다.
