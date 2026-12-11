@@ -1,0 +1,46 @@
+# 준의 작업 보드
+
+강준권 · 코디세이 본과정 1-2 선택 개인 미션 · 작성·실행 지원: 루미짱(Codex).
+해결하고 싶은 불편을 작업으로 기록하는 React SPA입니다. **Supabase 원격 CRUD를 사용하며 연결이 없을 때 로컬 데이터로 성공을 흉내 내지 않습니다.** 현재 외부 프로젝트 연결·실제 원격 CRUD·배포는 별도 검증이 필요합니다.
+
+## 실행
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm test
+pnpm build
+```
+
+install은 잠금 파일 버전으로 의존성을 설치, dev는 Vite 개발 서버 실행, test는 표준 Node 자동 검사, build는 배포용 dist 생성입니다. 터미널의 Local 주소를 브라우저에서 엽니다. Ctrl+C로 서버를 종료합니다. 검사에서 pass는 통과, fail은 실패이며 build 성공은 실제 원격 저장 성공이나 외부 배포 완료와 다릅니다. Node 20.19 이상 또는 22.12 이상이 필요하며 검증 버전은 evidence에 기록합니다.
+
+## Supabase 준비 — 기존 업무 서버와 분리
+
+1. 새 학습용 Supabase 프로젝트를 준비합니다. 약관·비용 조건과 가입은 계정 소유자가 확인합니다.
+2. SQL Editor에서 supabase/schema.sql을 실행합니다. 기존 테이블을 삭제·변경하지 않는 새 테이블 정의입니다. 이미 같은 테이블이 있으면 실패하므로 이름과 기존 자료를 먼저 확인합니다.
+3. Auth에서 학습용 이메일 계정을 준비합니다. 익명 쓰기 공개 정책은 사용하지 않습니다.
+4. .env.example을 .env로 복사하고 VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 설정합니다. 공개용 anon 또는 publishable 키만 사용하며 service_role·secret 키는 브라우저에 넣으면 안 됩니다. .env는 Git에서 제외합니다.
+5. 서버를 다시 실행한 뒤 로그인 → 목록 → 등록 → 상세 → 수정 → 삭제를 실제 원격 DB와 대조합니다.
+
+브라우저용 VITE 변수는 빌드 결과에서 볼 수 있습니다. 공개용 키도 소스에 직접 적지 않지만 **비밀키를 VITE 변수로 감추는 것은 불가능**합니다. 보호는 사용자 인증과 서버의 RLS 정책이 담당합니다. 표본 개인 작업만 입력하고 고객 정보는 사용하지 않습니다. 세션은 탭 sessionStorage에 저장하고 로그아웃 때 삭제합니다. 토큰 갱신은 구현하지 않아 만료 시 다시 로그인해야 합니다. 실제 운영 인증 제품으로 주장하지 않습니다.
+
+## 구조와 화면
+
+pages(경로 화면), components(공통 UI), hooks(인증·요청 상태), lib(원격 API·검증)를 분리합니다. React와 React DOM, React Router, Vite만 직접 의존합니다. 설치 확정 버전은 pnpm-lock.yaml에 고정됩니다.
+
+경로는 /, /login, /about, /items, /items/new, /items/:id, /items/:id/edit 및 NotFound입니다. 공통 Layout이 헤더·메뉴·바닥글을 제공하며 핵심 CRUD는 로그인 보호를 적용합니다. 직접 주소 접속을 위해 배포 서버에 SPA fallback이 필요합니다. public/_redirects는 Netlify 호환 예시이며 다른 호스팅에서는 해당 서비스 규칙을 적용합니다.
+
+재사용 컴포넌트는 Button,Input,TextArea,Card,Loading,ErrorState,EmptyState,StatusBadge,Notice,Layout,ItemList,ItemForm입니다. 모두 표시나 동작을 바꾸는 props를 받습니다. useResource는 데이터·로딩·오류를 함께 관리하고 경로 이동 시 요청을 취소해 오래된 응답이 새 화면을 덮어쓰지 않게 합니다.
+
+이벤트→상태→렌더링 예시: (1) 검색·필터→visible 목록 변경, (2) 입력→미리보기 변경, (3) 저장→busy·오류 또는 상세 이동, (4) 삭제 클릭→확정 UI 열림, (5) API 결과→Loading/Error/Empty/목록 변경. 모든 핵심 데이터 조회 화면은 공통 상태 UI를 사용합니다. 저장 중 버튼을 막고 입력 오류는 필드 근처에 보여줍니다.
+
+## 검증 범위
+
+Node 테스트의 transport는 모의 응답이며 실제 원격 성공 증거가 아닙니다. 입력·API 경로/메서드·인증 헤더·실패·빈 상세를 검사합니다. 로컬 화면·빌드는 evidence에서 확인합니다. **Supabase 계정 연결·실제 원격 CRUD·외부 URL 검증 전에는 미션 완료로 표시하지 않습니다.**
+
+- GitHub 저장소: 현재 저장소에서 구현 코드와 로컬 검증 기록을 확인할 수 있습니다.
+- 외부 배포 URL: 아직 배포하지 않았습니다.
+- 실제 원격 CRUD: 연결 준비 후 검증 필요.
+
+참고: https://react.dev/learn · https://supabase.com/docs/guides/api · https://supabase.com/docs/guides/database/postgres/row-level-security
+학습 질문: props와 state의 차이는? useEffect의 의존성이 바뀌면 무엇이 일어나는가? 로딩과 데이터 없음은 왜 나누는가? 공개 API 키만으로 내 자료가 보호되지 않는 이유는?

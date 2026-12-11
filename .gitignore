@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite3
+*.db
+data/
+provided/
+evidence/*-attempt.txt

@@ -1,0 +1,15 @@
+✔ 필수 입력과 상태 검증 (6.631ms)
+✔ 연결 누락은 모의 성공으로 대신하지 않음 (1.8367ms)
+✔ 비밀키·HTTP 설정 차단 (0.6213ms)
+✔ CRUD는 원격 REST 메서드·인증을 사용 (167.2946ms)
+✔ 서버 오류·빈 상세·네트워크 실패 구분 (3.1034ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.7346
+
+Exit code: 0

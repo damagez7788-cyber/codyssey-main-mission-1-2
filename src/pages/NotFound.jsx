@@ -1,0 +1,1 @@
+import React from 'react';import {Link} from 'react-router-dom';import {EmptyState} from '../components/UI.jsx';export default function NotFound(){return <EmptyState message="찾는 페이지가 없습니다."><Link to="/">첫 화면으로</Link></EmptyState>;}
