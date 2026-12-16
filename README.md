@@ -3,6 +3,34 @@
 강준권 · 코디세이 본과정 1-2 선택 개인 미션.
 해결하고 싶은 불편을 작업으로 기록하는 React SPA입니다. **Supabase 원격 CRUD를 사용하며 연결이 없을 때 로컬 데이터로 성공을 흉내 내지 않습니다.** React 화면에서 Supabase 로그인과 실제 데이터 등록·조회·수정·삭제를 확인했습니다. ChatGPT Sites에 소유자 전용으로 배포했습니다.
 
+## 과제 목표와 확인 위치
+
+아래는 과제에서 연습하는 내용을 구현과 실행 기록에 연결한 설명입니다. 각 항목 끝에서 평가자에게 보여줄 자료를 바로 열 수 있습니다.
+
+### 1. React에서 입력과 화면이 함께 바뀌는 원리
+
+작업 제목을 입력하면 React가 현재 입력값을 상태에 기억하고 그 값으로 미리보기를 다시 그립니다. 부모 화면은 수정할 원본과 저장 동작을 속성(props)으로 입력 폼에 전달합니다.
+
+**평가자에게 보여줄 곳**
+
+작업 만들기 화면에서 제목을 입력하고 미리보기 제목이 따라 바뀌는 것을 보여줍니다. [입력·미리보기](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/src/components/ItemForm.jsx) · [화면 경로](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/src/main.jsx)
+
+### 2. 로그인한 사용자의 작업만 저장하고 읽기
+
+등록·조회·수정·삭제는 Supabase에 요청합니다. 로그인 정보로 사용자를 확인하고 DB의 행 수준 보안(RLS)으로 각자 소유한 작업에만 접근하도록 제한합니다.
+
+**평가자에게 보여줄 곳**
+
+실습 계정으로 로그인해 표본 작업을 등록하고 다시 열어봅니다. 실제 원격 DB 확인 기록을 이어서 보여줍니다. [원격 API](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/src/lib/api.js) · [소유자 정책](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/supabase/schema.sql) · [실제 로그인·등록~삭제](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/evidence/browser-checks.md?plain=1#L27-L31)
+
+### 3. 로딩·빈 목록·실패를 구분하기
+
+응답을 기다리는 중에는 로딩, 조회는 성공했지만 작업이 없으면 빈 목록, 요청 자체가 실패하면 오류를 표시합니다. 화면이 바뀌면 이전 요청을 정리해 늦게 도착한 응답이 새 화면을 덮어쓰는 일을 줄입니다.
+
+**평가자에게 보여줄 곳**
+
+목록 화면과 공통 상태 표시 코드를 같이 보여줍니다. [요청 상태와 정리](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/src/hooks/useResource.js) · [공통 안내 UI](https://github.com/damagez7788-cyber/codyssey-main-mission-1-2/blob/main/src/components/UI.jsx)
+
 ## 실행
 
 ```sh
